@@ -4773,3 +4773,79 @@ html {
     grid-template-columns: 1fr;
   }
 }
+
+.dv2-login-add-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px dashed #d1d5db;
+  background: #fafafa;
+}
+.dv2-login-add-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.dv2-login-add-head strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111827;
+}
+.dv2-login-add-sub {
+  font-size: 11.5px;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+.dv2-login-add-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dv2-login-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #111827;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+.dv2-login-chip.added {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #065f46;
+}
+.dv2-login-chip-ico {
+  display: inline-flex;
+  align-items: center;
+}
+.dv2-login-chip-ico img {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+.dv2-login-chip-plus {
+  font-size: 12px;
+  color: #d95d39;
+  font-weight: 700;
+}
+.dv2-login-chip.added .dv2-login-chip-plus {
+  color: #059669;
+}
+@media (hover: hover) {
+  .dv2-login-chip:not(.added):hover {
+    background: #111827;
+    border-color: #111827;
+    color: #ffffff;
+  }
+  .dv2-login-chip:not(.added):hover .dv2-login-chip-plus {
+    color: #ffffff;
+  }
+}

@@ -739,9 +739,6 @@
         </button>`).join('')}
       </div>
       <div class="dv2-channel-right">
-        <button type="button" class="dv2-add-pill" data-mx-act="open-platform-picker" title="自由选择接入国内或海外平台">
-          ${icon('add')}<span>选择平台</span>
-        </button>
         <button type="button" class="dv2-status-pill" data-mx-act="open-health-check" title="检查各平台账号会话状态">
           <span class="dv2-status-dot ${loggedInCount === accounts.length && accounts.length > 0 ? 'on' : 'warn'}"></span>
           <span>已连接 ${loggedInCount}/${accounts.length}</span>
@@ -1929,13 +1926,11 @@
         </details>
       </section>`;
     } else if (tab === 'platforms') {
-      const domesticActive = accounts.filter(a => !OVERSEAS_KEYS.has(a.platform)).length;
-      const overseasActive = accounts.filter(a => OVERSEAS_KEYS.has(a.platform)).length;
       panelHtml = `<section class="setv2-panel">
         <div class="setv2-panel-head">
           <div>
             <h2>平台与账号连接</h2>
-            <p class="mx-subtle">自由启用国内或海外平台，所有登录状态与数据都安全隔离保存在你自己的电脑上。</p>
+            <p class="mx-subtle">所有登录状态与数据都安全隔离保存在你自己的电脑上，支持国内与海外多平台账号。</p>
           </div>
         </div>
 
@@ -1944,29 +1939,13 @@
             <div class="setv2-row">
               <div class="setv2-row-info">
                 <div class="setv2-row-title">
-                  <strong>平台渠道选择（国内 / 海外）</strong>
-                  <span class="mx-pill-ok">国内 ${domesticActive}</span>
-                  <span class="${overseasActive > 0 ? 'mx-pill-ok' : 'tag'}">海外 ${overseasActive}</span>
-                </div>
-                <p class="setv2-row-desc">按需接入抖音、小红书、视频号、B站，或一键开启 YouTube、TikTok、X、Instagram、Threads、LinkedIn。</p>
-              </div>
-              <div class="setv2-row-act">
-                <button type="button" class="button primary" data-mx-act="open-platform-picker">选择 / 接入平台</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="setv2-row-wrap">
-            <div class="setv2-row">
-              <div class="setv2-row-info">
-                <div class="setv2-row-title">
                   <strong>矩阵账号在线体检</strong>
                   <span class="${loggedCnt === totalCnt ? 'mx-pill-ok' : 'mx-pill-hot'}">已登录 ${loggedCnt} / ${totalCnt}</span>
                 </div>
-                <p class="setv2-row-desc">查看已启用国内与海外账号的登录是否有效，一键静默同步最新数据或重新登录。</p>
+                <p class="setv2-row-desc">查看已启用国内与海外账号的登录是否有效，一键同步数据、重新登录或添加更多平台账号。</p>
               </div>
               <div class="setv2-row-act">
-                <button type="button" class="button" data-mx-act="open-health-check">账号体检与登录</button>
+                <button type="button" class="button primary" data-mx-act="open-health-check">账号体检与登录</button>
               </div>
             </div>
           </div>
@@ -2115,13 +2094,17 @@ Chrome 扩展：./chrome-extension
         </div>
       </div>`;
     }).join('');
-    return dateBanner('多账号矩阵登录管理', '每个账号拥有独立的 Chrome 数据目录，直接点击下方对应账号的按钮即可单独打开，支持多号同时在线、互不顶号。') +
+    return dateBanner('多账号矩阵登录管理', '每个账号拥有独立的 Chrome 数据目录，直接点击下方对应账号的按钮即可单独打开，支持国内与海外平台多号同时在线。') +
       `<section class="mx-card" style="margin-bottom:16px">
         <div class="mx-card-head">
           <h2>多账号隔离浏览器控制台</h2>
-          <button type="button" class="button" data-mx-act="refresh">${icon('refresh')} 刷新在线状态</button>
+          <div class="inline">
+            <button type="button" class="button" data-mx-act="open-platform-picker">${icon('add')} 批量选择平台</button>
+            <button type="button" class="button" data-mx-act="refresh">${icon('refresh')} 刷新在线状态</button>
+          </div>
         </div>
         ${rows}
+        ${renderLoginAddPlatformStrip()}
       </section>` +
       platformLoginCards() + platformSyncPanel();
   };
@@ -2248,6 +2231,30 @@ Chrome 扩展：./chrome-extension
     mx._activeLoginCheck = checkOnce;
   }
 
+  function renderLoginAddPlatformStrip() {
+    const existingSet = new Set(accounts.map(a => a.platform));
+    const overseas = PLATFORM_CATALOG.filter(p => p.region === 'overseas');
+    const otherDomestic = PLATFORM_CATALOG.filter(p => p.region === 'domestic' && !existingSet.has(p.key));
+    const chipHtml = (p) => {
+      const added = existingSet.has(p.key);
+      return `<button type="button" class="dv2-login-chip ${added ? 'added' : ''}" data-mx-act="${added ? 'add-account-for-platform' : 'quick-connect-platform'}" data-key="${e(p.key)}" title="${added ? `已接入 ${p.name}，点击再添一个新账号` : `一键接入并登录 ${p.name}`}">
+        <span class="dv2-login-chip-ico">${platformIcon(p.key)}</span>
+        <span>${e(p.name)}</span>
+        <span class="dv2-login-chip-plus">${added ? '✓' : '+'}</span>
+      </button>`;
+    };
+    return `<div class="dv2-login-add-box">
+      <div class="dv2-login-add-head">
+        <strong>接入更多平台登录（海外 / 国内自选）</strong>
+        <button type="button" class="dv2-crumb-link" data-mx-act="open-platform-picker">全部平台 / 批量勾选</button>
+      </div>
+      <div class="dv2-login-add-sub">海外平台：点击任意平台立即创建独立浏览器环境并前往登录</div>
+      <div class="dv2-login-add-row">${overseas.map(chipHtml).join('')}</div>
+      ${otherDomestic.length ? `<div class="dv2-login-add-sub" style="margin-top:8px">更多国内平台</div>
+      <div class="dv2-login-add-row">${otherDomestic.map(chipHtml).join('')}</div>` : ''}
+    </div>`;
+  }
+
   async function openHealthCheckDialog() {
     showDialog('账号登录健康体检', '正在检测所有隔离浏览器目录的登录凭据有效期与上次同步时间…', '<p class="mx-subtle">请稍候…</p>');
     try {
@@ -2271,13 +2278,13 @@ Chrome 扩展：./chrome-extension
               ${bp.loggedIn
                 ? `<button type="button" class="button primary" style="padding:5px 10px;font-size:12px" data-mx-act="sync-account-data" data-key="${e(a.id)}">同步数据</button>
                    <button type="button" class="button" style="padding:5px 10px;font-size:12px" data-mx-act="reset-browser" data-key="${e(a.id)}">换号重登</button>`
-                : `<button type="button" class="button mx-orange-btn" style="padding:5px 10px;font-size:12px" data-mx-act="open-login-guide" data-key="${e(a.id)}">扫码登录</button>`}
+                : `<button type="button" class="button mx-orange-btn" style="padding:5px 10px;font-size:12px" data-mx-act="open-login-guide" data-key="${e(a.id)}">去登录</button>`}
             </div>
           </div>
         </div>`;
       }).join('');
-      showDialog('账号登录健康体检', '每日一键确认各矩阵账号是否在线，过期可一键重新扫码。',
-        `<div>${rows}</div><div class="form-actions" style="margin-top:12px"><button type="button" class="button primary" data-act="close">完成</button></div>`);
+      showDialog('选择账号登录与在线体检', '确认已启用账号的在线状态，或在下方直接勾选接入海外 / 国内新平台登录。',
+        `<div>${rows}</div>${renderLoginAddPlatformStrip()}<div class="form-actions" style="margin-top:12px"><button type="button" class="button primary" data-act="close">完成</button></div>`);
     } catch (err) {
       showToast(err.message || '体检失败');
     }
@@ -2315,9 +2322,10 @@ Chrome 扩展：./chrome-extension
     }).join('');
 
     showDialog('选择要登录的矩阵账号',
-      '可点右侧「单独打开」只启动某一个账号，或勾选你现在需要同时在线的几个账号一起打开。',
+      '可点右侧「单独打开」启动已有账号，或在下方自由点击海外 / 国内平台一键新增并登录。',
       `<form data-mx-form="launch-selected-browsers" class="form">
         <div>${rows}</div>
+        ${renderLoginAddPlatformStrip()}
         <div class="form-actions" style="margin-top:12px">
           <button type="button" class="button" data-act="close">关闭</button>
           <button type="submit" class="button mx-orange-btn">${icon('external')} 打开已勾选的账号</button>
@@ -3429,6 +3437,25 @@ Chrome 扩展：./chrome-extension
           drawShell();
         } else if (act === 'open-platform-picker') {
           openPlatformPickerDialog();
+        } else if (act === 'quick-connect-platform') {
+          const meta = PLATFORM_CATALOG.find(p => p.key === key);
+          if (!meta) return;
+          const res = await mxApi('accounts/save', 'POST', {
+            platform: meta.key,
+            name: meta.defaultName,
+            alias: meta.region === 'overseas' ? '海外号' : '主号',
+            status: 'active',
+            formats: meta.formats,
+            positioning: meta.positioning,
+            persona_rules: meta.persona,
+            followers_count: 0,
+            sync_persona: true,
+          });
+          await refreshMatrix();
+          if (res?.account?.id) {
+            showToast(`已添加「${meta.name}」，正在打开登录引导…`);
+            openLoginGuideDialog(res.account.id);
+          }
         } else if (act === 'add-account-for-platform') {
           openAccountDialog(null, key);
         } else if (act === 'add-account') {
