@@ -477,6 +477,48 @@ async function readWechatChannels(call) {
   return { ok: true, platform: 'wx', profile: { nickname: '', handle: '', bio: '', avatar_url: '', followers_count: followers, overview: {} }, publications: [] };
 }
 
+const OVERSEAS_STUDIO_META = {
+  youtube: { url: 'https://studio.youtube.com/', name: 'YouTube', loginRe: /accounts\.google\.com|Sign in/i, metricRe: /(?:Current subscribers|Subscribers|订阅者)\s*[\n:：]?\s*([0-9.,]+[KMBkmb万千]?)/i },
+  tiktok: { url: 'https://www.tiktok.com/tiktokstudio', name: 'TikTok', loginRe: /\/login|Log in to TikTok/i, metricRe: /(?:Followers|粉丝)\s*[\n:：]?\s*([0-9.,]+[KMBkmb万千]?)/i },
+  x: { url: 'https://x.com/home', name: 'X (Twitter)', loginRe: /\/i\/flow\/login|Sign in to X/i, metricRe: /([0-9.,]+[KMBkmb万千]?)\s*(?:Followers|关注者)/i },
+  instagram: { url: 'https://www.instagram.com/', name: 'Instagram', loginRe: /\/accounts\/login|Log in/i, metricRe: /([0-9.,]+[KMBkmb万千]?)\s*(?:followers|粉丝)/i },
+  threads: { url: 'https://www.threads.net/', name: 'Threads', loginRe: /\/login|Log in with Instagram/i, metricRe: /([0-9.,]+[KMBkmb万千]?)\s*(?:followers|粉丝)/i },
+  linkedin: { url: 'https://www.linkedin.com/feed/', name: 'LinkedIn', loginRe: /\/login|Sign in|Join LinkedIn/i, metricRe: /(?:followers|connections|关注者)\s*[\n:：]?\s*([0-9.,]+[KMBkmb万千]?)/i },
+};
+
+async function readOverseasStudio(call, plat) {
+  const meta = OVERSEAS_STUDIO_META[plat];
+  if (!meta) return { ok: false, error: `暂不支持自动同步平台：${plat}` };
+  await call('Page.navigate', { url: meta.url });
+  await sleep(5000);
+  const snap = await evalJs(call, `({ url: location.href, text: document.body ? document.body.innerText : '' })`);
+  const headText = String(snap?.text || '').slice(0, 800);
+  if (meta.loginRe.test(String(snap?.url || '')) || (headText.length < 240 && meta.loginRe.test(headText))) {
+    return { ok: false, needLogin: true, error: `${meta.name} 尚未登录，请先打开独立窗口完成登录。` };
+  }
+  const m = String(snap?.text || '').match(meta.metricRe);
+  let followers = null;
+  if (m && m[1]) {
+    const raw = m[1].trim().replace(/,/g, '');
+    const mm = raw.match(/^([0-9.]+)\s*([KMBkmb万千])?$/);
+    if (mm) {
+      let n = parseFloat(mm[1]);
+      const u = (mm[2] || '').toLowerCase();
+      if (u === 'k' || u === '千') n *= 1000;
+      else if (u === '万') n *= 10000;
+      else if (u === 'm') n *= 1000000;
+      else if (u === 'b') n *= 1000000000;
+      followers = Math.round(n);
+    }
+  }
+  return {
+    ok: true,
+    platform: plat,
+    profile: { nickname: '', handle: '', bio: '', avatar_url: '', followers_count: followers, overview: {} },
+    publications: [],
+  };
+}
+
 async function main() {
   let spawned = null;
   let createdTargetId = null;
@@ -527,6 +569,7 @@ async function main() {
       if (platform === 'xhs') result = await readXiaohongshu(call);
       else if (platform === 'dy') result = await readDouyin(call);
       else if (platform === 'wx') result = await readWechatChannels(call);
+      else if (OVERSEAS_STUDIO_META[platform]) result = await readOverseasStudio(call, platform);
       else result = { ok: false, error: `暂不支持自动同步平台：${platform}` };
       console.log(JSON.stringify(result));
     } finally {

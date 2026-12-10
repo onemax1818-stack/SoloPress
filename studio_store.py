@@ -13,7 +13,10 @@ from statistics import median
 from threading import Lock
 from time import time
 
-VALID_PLATFORMS = {"dy", "xhs", "wx", "bili", "ks", "wb", "tieba", "mp", "zhihu", "toutiao"}
+VALID_PLATFORMS = {
+    "dy", "xhs", "wx", "bili", "ks", "wb", "tieba", "mp", "zhihu", "toutiao",
+    "youtube", "tiktok", "x", "instagram", "threads", "linkedin",
+}
 PLATFORM_LABELS = {
     "dy": "抖音",
     "xhs": "小红书",
@@ -25,6 +28,12 @@ PLATFORM_LABELS = {
     "mp": "公众号",
     "zhihu": "知乎",
     "toutiao": "今日头条",
+    "youtube": "YouTube",
+    "tiktok": "TikTok",
+    "x": "X (Twitter)",
+    "instagram": "Instagram",
+    "threads": "Threads",
+    "linkedin": "LinkedIn",
 }
 
 DEFAULT_ACCOUNTS = [

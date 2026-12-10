@@ -35,14 +35,18 @@
 
   function platformLabel(acc) {
     if (!acc) return '';
-    const map = { xhs: '小红书', dy: '抖音', wx: '视频号', bili: 'B站' };
+    const map = {
+      xhs: '小红书', dy: '抖音', wx: '视频号', bili: 'B站', ks: '快手', mp: '公众号', zhihu: '知乎', toutiao: '头条',
+      youtube: 'YouTube', tiktok: 'TikTok', x: 'X (Twitter)', instagram: 'Instagram', threads: 'Threads', linkedin: 'LinkedIn',
+    };
     const pName = map[acc.platform] || acc.platform;
     if (acc.name === pName) return acc.name;
     return `${pName} · ${acc.name}`;
   }
 
   function quickCheck(title, body, platform) {
-    const maxTitle = platform === 'xhs' ? 20 : 30;
+    const titleLimits = { xhs: 20, dy: 30, wx: 30, bili: 80, youtube: 100, tiktok: 150, x: 280, instagram: 100, threads: 500, linkedin: 150 };
+    const maxTitle = titleLimits[platform] || 30;
     const t = String(title || '').trim();
     const b = String(body || '').trim();
     const full = `${t}\n${b}`;
@@ -138,31 +142,38 @@
 
   function renderPhonePreview(acc, title, body) {
     const isXhs = acc.platform === 'xhs';
+    const isLightFeed = ['xhs', 'x', 'threads', 'linkedin', 'instagram', 'mp', 'zhihu', 'toutiao'].includes(acc.platform);
     const covers = window.__mxBridge?.getCovers ? window.__mxBridge.getCovers() : { cover34: '', cover169: '' };
     const coverImg = covers.cover34 || (isXhs && st.xhsUrls[0]) || covers.cover169 || '';
+    const previewNames = {
+      xhs: '小红书预览', dy: '抖音预览', wx: '视频号预览', bili: 'B站预览',
+      youtube: 'YouTube 预览', tiktok: 'TikTok 预览', x: 'X / Post 预览',
+      instagram: 'Instagram 预览', threads: 'Threads 预览', linkedin: 'LinkedIn 预览',
+    };
+    const barTitle = previewNames[acc.platform] || `${platformLabel(acc)} 预览`;
 
-    if (isXhs) {
+    if (isLightFeed) {
       return `<div class="sv2-phone light">
-        <div class="sv2-phone-bar"><span>9:41</span><span>小红书预览</span></div>
-        <div class="sv2-phone-cover ratio-34">
+        <div class="sv2-phone-bar"><span>9:41</span><span>${e(barTitle)}</span></div>
+        ${(isXhs || acc.platform === 'instagram' || coverImg) ? `<div class="sv2-phone-cover ratio-34">
           ${coverImg
             ? `<img src="${coverImg}" alt="封面预览">`
-            : `<div class="sv2-cover-ph"><strong>3:4 竖版封面</strong><span>第 2 步可一键生成全套图</span></div>`}
-        </div>
+            : `<div class="sv2-cover-ph"><strong>${isXhs ? '3:4 竖版封面' : '视觉配图预览'}</strong><span>${isXhs ? '第 2 步可一键生成全套图' : '第 2 步可上传封面或卡片图'}</span></div>`}
+        </div>` : ''}
         <div class="sv2-phone-content">
-          <div id="sv2-phone-title" class="sv2-phone-title">${e(title || '在这里输入标题，手机预览实时更新')}</div>
-          <div id="sv2-phone-body" class="sv2-phone-body">${e(body || '写下正文后，这里会实时展示小红书笔记的真实阅读排版。')}</div>
-          <div class="sv2-phone-meta"><span>@${e(acc.name)}</span><span>赞 · 藏 · 评</span></div>
+          <div id="sv2-phone-title" class="sv2-phone-title">${e(title || '在这里输入标题或首句钩子，预览实时更新')}</div>
+          <div id="sv2-phone-body" class="sv2-phone-body">${e(body || '写下正文后，这里会实时展示目标平台的阅读排版效果。')}</div>
+          <div class="sv2-phone-meta"><span>@${e(acc.name)}</span><span>${['x', 'threads', 'linkedin'].includes(acc.platform) ? 'Like · Reply · Repost' : '赞 · 藏 · 评'}</span></div>
         </div>
       </div>`;
     }
 
     return `<div class="sv2-phone dark">
-      <div class="sv2-phone-bar"><span>9:41</span><span>${acc.platform === 'dy' ? '抖音预览' : '视频号预览'}</span></div>
+      <div class="sv2-phone-bar"><span>9:41</span><span>${e(barTitle)}</span></div>
       <div class="sv2-phone-video-stage">
         ${coverImg
           ? `<img src="${coverImg}" alt="视频封面预览">`
-          : `<div class="sv2-cover-ph dark"><strong>9:16 竖屏视频</strong><span>第 2 步可配置双封面与视频文件</span></div>`}
+          : `<div class="sv2-cover-ph dark"><strong>${acc.platform === 'youtube' ? '16:9 / Shorts 预览' : '9:16 竖屏视频'}</strong><span>第 2 步可配置双封面与视频文件</span></div>`}
         <div class="sv2-phone-overlay">
           <div class="sv2-phone-author">@${e(acc.name)}</div>
           <div id="sv2-phone-title" class="sv2-phone-title dark">${e(title || '在这里输入视频标题')}</div>
@@ -176,11 +187,18 @@
     const { title, body, acc, activeExp } = ctx;
     const qa = quickCheck(title, body, acc.platform);
     const isXhs = acc.platform === 'xhs';
-    const ideaExample = acc.name?.includes('职场')
-      ? '例如：干了一年杂活没业绩，年终述职怎么写出亮点'
-      : acc.platform === 'dy'
-        ? '例如：古代县令为什么最怕管驿站？用3个真实细节讲透'
-        : '例如：写一个 3 分钟就能看懂的实用避坑清单';
+    const isTextPost = ['xhs', 'x', 'threads', 'linkedin', 'instagram', 'mp', 'zhihu', 'toutiao'].includes(acc.platform);
+    const ideaExample = acc.platform === 'youtube'
+      ? '例如：How I built a local-first AI workflow in 1 weekend (3 lessons)'
+      : acc.platform === 'x' || acc.platform === 'threads'
+        ? '例如：写一条 5 段式 Build-in-Public 观点串，反直觉开头 + 实测数据'
+        : acc.platform === 'tiktok'
+          ? '例如：3-second visual hook + 45s story explaining one counter-intuitive insight'
+          : acc.platform === 'linkedin'
+            ? '例如：用真实项目复盘写一篇专业方法论长帖（前两行抓注意力）'
+            : acc.platform === 'dy'
+              ? '例如：3 分钟讲透一个反常识现象，前 3 秒直接抛结论'
+              : '例如：写一个 3 分钟就能看懂的实用避坑清单';
 
     return `<div class="sv2-split">
       <div class="sv2-main-col">
@@ -196,7 +214,7 @@
 
         <div class="sv2-editor-card">
           <div class="sv2-field-head">
-            <label for="sv2-title-input">${isXhs ? '笔记标题' : '视频标题'}</label>
+            <label for="sv2-title-input">${isXhs ? '笔记标题' : (isTextPost ? '首句钩子 / 标题' : '视频标题')}</label>
             <span id="sv2-title-counter" class="sv2-counter ${qa.overTitle ? 'bad' : qa.titleLen >= 8 ? 'ok' : ''}">
               ${qa.overTitle ? `超出 ${qa.titleLen - qa.maxTitle} 字` : `${qa.titleLen} / ${qa.maxTitle} 字`}
             </span>

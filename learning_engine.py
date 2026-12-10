@@ -503,6 +503,12 @@ class LearningEngine:
             "dy": {"name": "抖音", "title_max": 30, "body_max": 1000, "cover": "竖图 3:4 或横图 16:9"},
             "wx": {"name": "视频号", "title_max": 30, "body_max": 1000, "cover": "横图 16:9 或竖图 6:7"},
             "bili": {"name": "B 站", "title_max": 80, "body_max": 2000, "cover": "横图 16:9"},
+            "youtube": {"name": "YouTube", "title_max": 100, "body_max": 5000, "cover": "横图 16:9（1280×720） / Shorts 9:16"},
+            "tiktok": {"name": "TikTok", "title_max": 150, "body_max": 2200, "cover": "竖屏 9:16（1080×1920）"},
+            "x": {"name": "X (Twitter)", "title_max": 280, "body_max": 4000, "cover": "横图 16:9 或卡片配图"},
+            "instagram": {"name": "Instagram", "title_max": 100, "body_max": 2200, "cover": "竖图 4:5 / 方形 1:1 / Reels 9:16"},
+            "threads": {"name": "Threads", "title_max": 500, "body_max": 500, "cover": "轻图文 / 串文"},
+            "linkedin": {"name": "LinkedIn", "title_max": 150, "body_max": 3000, "cover": "横图 1.91:1 / 文档轮播"},
         }
         r = rules.get(platform, {"name": "通用平台", "title_max": 30, "body_max": 1500, "cover": "横 16:9 / 竖 3:4"})
 

@@ -34,6 +34,30 @@ PLATFORM_AUTH_COOKIES = {
         "kuaishou.com",
         {"kuaishou.web.cp.api_st", "userId"},
     ),
+    "youtube": (
+        "youtube.com",
+        {"SAPISID", "SID", "__Secure-3PSID", "LOGIN_INFO"},
+    ),
+    "tiktok": (
+        "tiktok.com",
+        {"sessionid", "sessionid_ss", "sid_tt", "uid_tt"},
+    ),
+    "x": (
+        "x.com",
+        {"auth_token", "ct0", "twid"},
+    ),
+    "instagram": (
+        "instagram.com",
+        {"sessionid", "ds_user_id"},
+    ),
+    "threads": (
+        "threads.net",
+        {"sessionid", "ds_user_id", "ig_did"},
+    ),
+    "linkedin": (
+        "linkedin.com",
+        {"li_at", "JSESSIONID"},
+    ),
 }
 
 PLATFORM_CREATOR_URLS = {
@@ -45,6 +69,12 @@ PLATFORM_CREATOR_URLS = {
     "mp": "https://mp.weixin.qq.com/",
     "zhihu": "https://www.zhihu.com/creator",
     "toutiao": "https://mp.toutiao.com/",
+    "youtube": "https://studio.youtube.com/",
+    "tiktok": "https://www.tiktok.com/tiktokstudio",
+    "x": "https://x.com/home",
+    "instagram": "https://www.instagram.com/",
+    "threads": "https://www.threads.net/",
+    "linkedin": "https://www.linkedin.com/feed/",
 }
 
 CHROME_CANDIDATES = [

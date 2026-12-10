@@ -6,6 +6,16 @@ const PUBLISH_URLS = {
   dy: 'https://creator.douyin.com/creator-micro/content/upload',
   wx: 'https://channels.weixin.qq.com/platform/post/create',
   bili: 'https://member.bilibili.com/platform/upload/video/frame',
+  ks: 'https://cp.kuaishou.com/article/publish/video',
+  mp: 'https://mp.weixin.qq.com/',
+  zhihu: 'https://zhuanlan.zhihu.com/write',
+  toutiao: 'https://mp.toutiao.com/profile_v4/graphic/publish',
+  youtube: 'https://studio.youtube.com/',
+  tiktok: 'https://www.tiktok.com/tiktokstudio/upload',
+  x: 'https://x.com/compose/post',
+  instagram: 'https://www.instagram.com/',
+  threads: 'https://www.threads.net/',
+  linkedin: 'https://www.linkedin.com/feed/?shareActive=true',
 };
 
 const state = {

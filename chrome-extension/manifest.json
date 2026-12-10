@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SoloPress · 独印 同步助手",
   "version": "1.0.0",
-  "description": "SoloPress · 独印 本地工作台配套侧边栏扩展：安全半自动填稿（抖音/小红书/视频号）、只读同步创作者后台数据与对标博主采集。",
+  "description": "SoloPress · 独印 本地工作台配套侧边栏扩展：支持国内（抖音/小红书/视频号/B站）与海外（YouTube/TikTok/X/Instagram/Threads/LinkedIn）安全半自动填稿、数据同步与对标采集。",
   "permissions": [
     "sidePanel",
     "activeTab",
@@ -17,7 +17,16 @@
     "https://www.xiaohongshu.com/*",
     "https://creator.douyin.com/*",
     "https://www.douyin.com/*",
-    "https://channels.weixin.qq.com/*"
+    "https://channels.weixin.qq.com/*",
+    "https://member.bilibili.com/*",
+    "https://studio.youtube.com/*",
+    "https://www.youtube.com/*",
+    "https://www.tiktok.com/*",
+    "https://x.com/*",
+    "https://twitter.com/*",
+    "https://www.instagram.com/*",
+    "https://www.threads.net/*",
+    "https://www.linkedin.com/*"
   ],
   "background": {
     "service_worker": "background.js"

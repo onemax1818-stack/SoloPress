@@ -49,6 +49,26 @@
     '低粉高赞的爆款，往往赢在前三秒和评论区真痛点。',
   ];
 
+  const PLATFORM_CATALOG = [
+    // Domestic platforms
+    { key: 'dy', region: 'domestic', name: '抖音', formats: '短视频 / 口播', defaultName: '抖音账号', positioning: '重前 3 秒留存、节奏紧凑与口播情绪钩子。', persona: '开头 3 秒直接抛结论或冲突；句式短、口语化；结尾给具体评论互动问题。' },
+    { key: 'xhs', region: 'domestic', name: '小红书', formats: '图文笔记 / 3:4 套图', defaultName: '小红书账号', positioning: '高点击封面 + 实用干货清单与强收藏价值。', persona: '标题清晰给出收益；首图信息一眼看懂；正文分段清爽带自然话题标签。' },
+    { key: 'wx', region: 'domestic', name: '视频号', formats: '中短视频 / 社交转发', defaultName: '视频号账号', positioning: '面向微信熟人社交转发与中短视频深度表达。', persona: '标题克制可信，提供社交货币与实用价值，利于私域和朋友圈转发。' },
+    { key: 'bili', region: 'domestic', name: 'B 站', formats: '中长视频 / 深度讲解', defaultName: 'B 站账号', positioning: '高信息密度讲解、实测复盘或教程类长内容。', persona: '结构清晰、干货扎实，善用章节目录与三连互动提醒。' },
+    { key: 'ks', region: 'domestic', name: '快手', formats: '短视频 / 真实记录', defaultName: '快手账号', positioning: '强真实感、接地气的口播与实战经验分享。', persona: '直白好懂、节奏明快，减少抽象术语，强调信任和老铁互动。' },
+    { key: 'mp', region: 'domestic', name: '公众号', formats: '深度长文 / 专栏', defaultName: '公众号', positioning: '系统化长文沉淀与个人品牌深度阅读。', persona: '逻辑严密、观点鲜明，配清晰小标题与可复用的结论清单。' },
+    { key: 'zhihu', region: 'domestic', name: '知乎', formats: '专业回答 / 长图文', defaultName: '知乎账号', positioning: '针对具体痛点问题的结构化深度解答。', persona: '先给结论再给论据和案例，客观克制、数据支撑充分。' },
+    { key: 'toutiao', region: 'domestic', name: '今日头条', formats: '微头条 / 图文资讯', defaultName: '头条号', positioning: '泛大众话题评论与热点解读。', persona: '开篇切入核心观点，段落短、可读性强。' },
+    // Overseas platforms
+    { key: 'youtube', region: 'overseas', name: 'YouTube', formats: 'Long-form / Shorts', defaultName: 'YouTube Channel', positioning: 'High-retention long-form explainers or punchy vertical Shorts with strong thumbnail/title synergy.', persona: 'Hook within first 5 seconds; clear chapter pacing; strong curiosity-gap thumbnail + SEO title (≤100 chars).' },
+    { key: 'tiktok', region: 'overseas', name: 'TikTok', formats: 'Short Video / POV', defaultName: 'TikTok Account', positioning: 'Fast-paced global short video focused on 3-second hook and completion rate.', persona: 'Start mid-action or with a bold claim; tight spoken cadence; concise caption + 3–5 targeted hashtags.' },
+    { key: 'x', region: 'overseas', name: 'X (Twitter)', formats: 'Posts / Threads', defaultName: 'X Account', positioning: 'Sharp builder-in-public insights, concise takes, and high-bookmark threads.', persona: 'Lead with a clear hook under 280 chars; zero fluff; one idea per line; end threads with a clean takeaway.' },
+    { key: 'instagram', region: 'overseas', name: 'Instagram', formats: 'Reels / Carousels', defaultName: 'Instagram Account', positioning: 'Visual-first carousels and Reels optimized for saves and shares.', persona: 'Strong slide-1 visual hook; scannable caption with value bullets; crisp aesthetic consistency.' },
+    { key: 'threads', region: 'overseas', name: 'Threads', formats: 'Short Posts / Replies', defaultName: 'Threads Account', positioning: 'Conversational, opinionated short updates that spark genuine replies.', persona: 'Human, candid tone; concise under 500 chars; invite discussion rather than broadcasting.' },
+    { key: 'linkedin', region: 'overseas', name: 'LinkedIn', formats: 'Thought Leadership / Carousels', defaultName: 'LinkedIn Profile', positioning: 'Credible professional insights, case studies, and frameworks for peers & clients.', persona: 'Strong 2-line opening above "see more"; real lessons and numbers; zero cringe corporate buzzwords.' },
+  ];
+  const OVERSEAS_KEYS = new Set(PLATFORM_CATALOG.filter(p => p.region === 'overseas').map(p => p.key));
+
   async function mxApi(path, method = 'GET', body = null) {
     const opts = { method, credentials: 'same-origin', cache: 'no-store', headers: {} };
     if (body !== null) {
@@ -719,6 +739,9 @@
         </button>`).join('')}
       </div>
       <div class="dv2-channel-right">
+        <button type="button" class="dv2-add-pill" data-mx-act="open-platform-picker" title="自由选择接入国内或海外平台">
+          ${icon('add')}<span>选择平台</span>
+        </button>
         <button type="button" class="dv2-status-pill" data-mx-act="open-health-check" title="检查各平台账号会话状态">
           <span class="dv2-status-dot ${loggedInCount === accounts.length && accounts.length > 0 ? 'on' : 'warn'}"></span>
           <span>已连接 ${loggedInCount}/${accounts.length}</span>
@@ -1163,6 +1186,24 @@
           value: fmtNum(rSaves + rShares),
           sub: `<div class="dv2-kpi-sub">藏 ${fmtNum(rSaves)} · 转 ${fmtNum(rShares)}</div>`,
         },
+      ];
+    } else if (['x', 'threads', 'linkedin', 'instagram'].includes(acc.platform)) {
+      kpiItems = [
+        { label: '曝光量', value: fmtNum(rExposure || rViews), sub: `<div class="dv2-kpi-sub">中位 ${fmtNum(st.median_exposure || st.median_views)}</div>` },
+        { label: '浏览 / 观看', value: fmtNum(rViews), sub: `<div class="dv2-kpi-sub">已归档 ${pubs.length} 篇</div>` },
+        { label: '点赞', value: fmtNum(rLikes), sub: `<div class="dv2-kpi-sub">篇均 ${shownPts.length ? fmtNum(Math.round(rLikes / shownPts.length)) : '—'}</div>` },
+        { label: '评论 / 回复', value: fmtNum(rComments), sub: `<div class="dv2-kpi-sub">讨论热度</div>` },
+        { label: '收藏 / 转发', value: fmtNum(rSaves + rShares), sub: `<div class="dv2-kpi-sub">藏 ${fmtNum(rSaves)} · 转 ${fmtNum(rShares)}</div>` },
+        { label: '互动率', value: rDeep != null ? `${rDeep}%` : '—', sub: `<div class="dv2-kpi-sub">${acc.platform === 'x' ? 'X 综合互动' : '深度互动'}</div>` },
+      ];
+    } else if (['youtube', 'tiktok'].includes(acc.platform)) {
+      kpiItems = [
+        { label: '播放量', value: fmtNum(rViews), sub: `<div class="dv2-kpi-sub">中位 ${fmtNum(st.median_views)}</div>` },
+        { label: '完播 / 停留', value: rComp != null ? `${rComp}%` : (rWatch != null ? `${rWatch}s` : '—'), sub: `<div class="dv2-kpi-sub">${rCtr != null ? `封面点击 ${rCtr}%` : '海外视频留存'}</div>` },
+        { label: '点赞', value: fmtNum(rLikes), sub: `<div class="dv2-kpi-sub">篇均 ${shownPts.length ? fmtNum(Math.round(rLikes / shownPts.length)) : '—'}</div>` },
+        { label: '评论', value: fmtNum(rComments), sub: `<div class="dv2-kpi-sub">社区反馈</div>` },
+        { label: '收藏 / 分享', value: fmtNum(rSaves + rShares), sub: `<div class="dv2-kpi-sub">藏 ${fmtNum(rSaves)} · 转 ${fmtNum(rShares)}</div>` },
+        { label: '互动率', value: rDeep != null ? `${rDeep}%` : '—', sub: `<div class="dv2-kpi-sub">已归档 ${pubs.length} 篇</div>` },
       ];
     } else {
       kpiItems = [
@@ -1888,11 +1929,13 @@
         </details>
       </section>`;
     } else if (tab === 'platforms') {
+      const domesticActive = accounts.filter(a => !OVERSEAS_KEYS.has(a.platform)).length;
+      const overseasActive = accounts.filter(a => OVERSEAS_KEYS.has(a.platform)).length;
       panelHtml = `<section class="setv2-panel">
         <div class="setv2-panel-head">
           <div>
             <h2>平台与账号连接</h2>
-            <p class="mx-subtle">所有登录状态都安全保存在你自己的电脑上，双小红书与抖音互不干扰。</p>
+            <p class="mx-subtle">自由启用国内或海外平台，所有登录状态与数据都安全隔离保存在你自己的电脑上。</p>
           </div>
         </div>
 
@@ -1901,13 +1944,29 @@
             <div class="setv2-row">
               <div class="setv2-row-info">
                 <div class="setv2-row-title">
+                  <strong>平台渠道选择（国内 / 海外）</strong>
+                  <span class="mx-pill-ok">国内 ${domesticActive}</span>
+                  <span class="${overseasActive > 0 ? 'mx-pill-ok' : 'tag'}">海外 ${overseasActive}</span>
+                </div>
+                <p class="setv2-row-desc">按需接入抖音、小红书、视频号、B站，或一键开启 YouTube、TikTok、X、Instagram、Threads、LinkedIn。</p>
+              </div>
+              <div class="setv2-row-act">
+                <button type="button" class="button primary" data-mx-act="open-platform-picker">选择 / 接入平台</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setv2-row-wrap">
+            <div class="setv2-row">
+              <div class="setv2-row-info">
+                <div class="setv2-row-title">
                   <strong>矩阵账号在线体检</strong>
                   <span class="${loggedCnt === totalCnt ? 'mx-pill-ok' : 'mx-pill-hot'}">已登录 ${loggedCnt} / ${totalCnt}</span>
                 </div>
-                <p class="setv2-row-desc">查看抖音、双小红书、视频号登录是否有效，一键静默同步最新数据或重新扫码。</p>
+                <p class="setv2-row-desc">查看已启用国内与海外账号的登录是否有效，一键静默同步最新数据或重新登录。</p>
               </div>
               <div class="setv2-row-act">
-                <button type="button" class="button primary" data-mx-act="open-health-check">账号体检与扫码</button>
+                <button type="button" class="button" data-mx-act="open-health-check">账号体检与登录</button>
               </div>
             </div>
           </div>
@@ -1921,7 +1980,7 @@
                   <strong>Chrome 同步助手扩展</strong>
                   <span class="mx-pill-ok">安全防封</span>
                 </div>
-                <p class="setv2-row-desc">在真实浏览器侧边栏一键把稿件安全填入小红书、抖音、视频号官方发布页。</p>
+                <p class="setv2-row-desc">在真实浏览器侧边栏一键把稿件安全填入小红书、抖音、视频号及 YouTube / TikTok / X / LinkedIn 等官方发布页。</p>
               </div>
               <div class="setv2-row-act">
                 <button type="button" class="button" data-mx-act="open-ext-guide">安装指引</button>
@@ -2266,14 +2325,70 @@ Chrome 扩展：./chrome-extension
       </form>`);
   }
 
-  function openAccountDialog(acc = null) {
+  function openPlatformPickerDialog() {
+    const countByPlat = {};
+    for (const a of accounts) {
+      countByPlat[a.platform] = (countByPlat[a.platform] || 0) + 1;
+    }
+    const renderGroup = (title, badge, items) => `
+      <div class="dv2-plat-group">
+        <div class="dv2-plat-group-head">
+          <strong>${title}</strong>
+          <span class="dv2-soft-badge">${badge}</span>
+        </div>
+        <div class="dv2-plat-grid">
+          ${items.map(item => {
+            const cnt = countByPlat[item.key] || 0;
+            return `<div class="dv2-plat-card ${cnt > 0 ? 'enabled' : ''}">
+              <label class="dv2-plat-label">
+                <input type="checkbox" name="pick_platforms" value="${e(item.key)}" ${cnt > 0 ? 'disabled' : ''}>
+                <span class="dv2-plat-ico">${platformIcon(item.key)}</span>
+                <span class="dv2-plat-meta">
+                  <b>${e(item.name)}</b>
+                  <small>${e(item.formats)}</small>
+                </span>
+              </label>
+              <div class="dv2-plat-tail">
+                ${cnt > 0
+                  ? `<span class="dv2-plat-badge on">已启用 ${cnt}</span>
+                     <button type="button" class="dv2-plat-plus" data-mx-act="add-account-for-platform" data-key="${e(item.key)}" title="再加一个 ${e(item.name)} 账号">+ 添号</button>`
+                  : `<span class="dv2-plat-badge">勾选接入</span>`}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+
+    const domesticItems = PLATFORM_CATALOG.filter(p => p.region === 'domestic');
+    const overseasItems = PLATFORM_CATALOG.filter(p => p.region === 'overseas');
+
+    showDialog(
+      '自由选择接入平台（国内 / 海外）',
+      '勾选你想使用的平台一键接入工作台，每个平台都会自动分配独立隔离的本地浏览器环境与专属数据面板；已启用平台可随时添加多账号或在账号设置中删除。',
+      `<form data-mx-form="platform-picker" class="form dv2-plat-picker">
+        ${renderGroup('海外平台 · Global', 'YouTube · TikTok · X · IG · Threads · LinkedIn', overseasItems)}
+        ${renderGroup('国内平台 · China', '抖音 · 小红书 · 视频号 · B 站等', domesticItems)}
+        <div class="form-actions" style="margin-top:14px">
+          <button type="button" class="button" data-act="close">取消</button>
+          <button type="submit" class="button primary">一键接入已勾选平台</button>
+        </div>
+      </form>`
+    );
+  }
+
+  function openAccountDialog(acc = null, presetPlatform = '') {
     const isNew = !acc;
-    const platOptions = ['dy', 'xhs', 'wx', 'bili', 'ks', 'mp', 'zhihu', 'toutiao']
-      .map(k => `<option value="${k}" ${(acc?.platform || 'xhs') === k ? 'selected' : ''}>${e(platforms[k]?.name || k)}</option>`).join('');
+    const targetPlat = acc?.platform || presetPlatform || 'xhs';
+    const meta = PLATFORM_CATALOG.find(p => p.key === targetPlat);
+    const domesticOpts = PLATFORM_CATALOG.filter(p => p.region === 'domestic')
+      .map(p => `<option value="${p.key}" ${targetPlat === p.key ? 'selected' : ''}>${e(p.name)}</option>`).join('');
+    const overseasOpts = PLATFORM_CATALOG.filter(p => p.region === 'overseas')
+      .map(p => `<option value="${p.key}" ${targetPlat === p.key ? 'selected' : ''}>${e(p.name)}</option>`).join('');
+    const platOptions = `<optgroup label="国内平台">${domesticOpts}</optgroup><optgroup label="海外平台">${overseasOpts}</optgroup>`;
     const stOptions = [['active', '运营中'], ['planned', '规划中'], ['paused', '已暂停']]
       .map(([v, l]) => `<option value="${v}" ${(acc?.status || 'active') === v ? 'selected' : ''}>${l}</option>`).join('');
-    showDialog(isNew ? '新增账号' : `账号设置 · ${acc.name}`,
-      '每个账号独立隔离记忆与技巧；填写「当前粉丝量」后可自动计算每篇作品的爆款比。',
+    showDialog(isNew ? `新增账号${meta ? ' · ' + meta.name : ''}` : `账号设置 · ${acc.name}`,
+      '每个账号独立隔离记忆、浏览器会话与技巧；填写「当前粉丝量」后可自动计算每篇作品的爆款比。',
       `<form data-mx-form="account" class="form">
         <input type="hidden" name="id" value="${e(acc?.id || '')}">
         <div class="mx-form-grid">
@@ -2281,10 +2396,10 @@ Chrome 扩展：./chrome-extension
           <label class="field"><span>状态</span><select name="status">${stOptions}</select></label>
           <label class="field"><span>当前粉丝量（用于算爆款比）</span><input name="followers_count" type="number" min="0" value="${e(acc?.followers_count ?? 0)}"></label>
         </div>
-        <label class="field"><span>账号名称</span><input name="name" required maxlength="80" value="${e(acc?.name || '')}" placeholder="例如：小红书1号"></label>
-        <label class="field"><span>主攻形式</span><input name="formats" maxlength="120" value="${e(acc?.formats || '')}" placeholder="例如：图文笔记 / 短视频口播"></label>
-        <label class="field"><span>账号定位与目标受众</span><textarea name="positioning" rows="3">${e(acc?.positioning || '')}</textarea></label>
-        <label class="field"><span>写作口吻与禁区</span><textarea name="persona_rules" rows="4">${e(acc?.persona_rules || '')}</textarea></label>
+        <label class="field"><span>账号名称</span><input name="name" required maxlength="80" value="${e(acc?.name || (isNew && meta ? meta.defaultName : ''))}" placeholder="例如：YouTube 主频道 / X 个人号 / 小红书1号"></label>
+        <label class="field"><span>主攻形式</span><input name="formats" maxlength="120" value="${e(acc?.formats || (isNew && meta ? meta.formats : ''))}" placeholder="例如：Shorts / Threads / 图文笔记"></label>
+        <label class="field"><span>账号定位与目标受众</span><textarea name="positioning" rows="3">${e(acc?.positioning || (isNew && meta ? meta.positioning : ''))}</textarea></label>
+        <label class="field"><span>写作口吻与禁区</span><textarea name="persona_rules" rows="4">${e(acc?.persona_rules || (isNew && meta ? meta.persona : ''))}</textarea></label>
         <div class="form-actions">
           ${!isNew ? `<button type="button" class="button" data-mx-act="delete-account" data-key="${e(acc.id)}">删除</button>` : ''}
           <button type="button" class="button" data-act="close">取消</button>
@@ -2642,7 +2757,42 @@ Chrome 扩展：./chrome-extension
 
     (async () => {
       try {
-        if (mxForm === 'account') {
+        if (mxForm === 'platform-picker') {
+          const picked = Array.from(form.querySelectorAll('input[name="pick_platforms"]:checked')).map(el => el.value);
+          if (!picked.length) {
+            showToast('请先勾选至少一个要接入的平台');
+            return;
+          }
+          let addedCount = 0;
+          let lastAccId = '';
+          for (const platKey of picked) {
+            const meta = PLATFORM_CATALOG.find(p => p.key === platKey);
+            if (!meta) continue;
+            const res = await mxApi('accounts/save', 'POST', {
+              platform: meta.key,
+              name: meta.defaultName,
+              alias: meta.region === 'overseas' ? '海外号' : '主号',
+              status: 'active',
+              formats: meta.formats,
+              positioning: meta.positioning,
+              persona_rules: meta.persona,
+              followers_count: 0,
+              sync_persona: true,
+            });
+            if (res?.account?.id) {
+              lastAccId = res.account.id;
+              addedCount += 1;
+            }
+          }
+          dlg.close();
+          await refreshMatrix();
+          if (lastAccId && addedCount === 1) {
+            mx.dashScope = lastAccId;
+            await loadDashAccountPubs(lastAccId);
+            drawShell();
+          }
+          showToast(`已成功接入 ${addedCount} 个新平台渠道，点击卡片即可打开独立窗口登录`);
+        } else if (mxForm === 'account') {
           obj.sync_persona = true;
           const res = await mxApi('accounts/save', 'POST', obj);
           mx.selectedAccount = res.account.id;
@@ -3277,6 +3427,10 @@ Chrome 扩展：./chrome-extension
         } else if (act === 'subtab') {
           mx.subTab = key;
           drawShell();
+        } else if (act === 'open-platform-picker') {
+          openPlatformPickerDialog();
+        } else if (act === 'add-account-for-platform') {
+          openAccountDialog(null, key);
         } else if (act === 'add-account') {
           openAccountDialog(null);
         } else if (act === 'edit-account') {

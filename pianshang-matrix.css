@@ -4604,3 +4604,172 @@ html {
     gap: 20px;
   }
 }
+
+/* =========================================================================
+ * 17. DOMESTIC + OVERSEAS SELF-SERVICE PLATFORM PICKER
+ * ========================================================================= */
+.dv2-add-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #111827;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+.dv2-add-pill .icon {
+  font-size: 13px;
+  color: #d95d39;
+}
+@media (hover: hover) {
+  .dv2-add-pill:hover {
+    background: #111827;
+    border-color: #111827;
+    color: #ffffff;
+  }
+  .dv2-add-pill:hover .icon {
+    color: #ffffff;
+  }
+}
+
+.dv2-plat-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dv2-plat-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dv2-plat-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dv2-plat-group-head strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #111827;
+}
+.dv2-plat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.dv2-plat-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  background: #fafafa;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+.dv2-plat-card.enabled {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+.dv2-plat-card:has(input:checked) {
+  background: #ffffff;
+  border-color: #111827;
+  box-shadow: 0 0 0 1px #111827 inset;
+}
+.dv2-plat-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+}
+.dv2-plat-label input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: #111827;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.dv2-plat-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.dv2-plat-ico img {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.dv2-plat-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.dv2-plat-meta b {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dv2-plat-meta small {
+  font-size: 11px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dv2-plat-tail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.dv2-plat-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+.dv2-plat-badge.on {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #059669;
+}
+.dv2-plat-plus {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #111827;
+  border-radius: 7px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .dv2-plat-plus:hover {
+    background: #111827;
+    border-color: #111827;
+    color: #ffffff;
+  }
+}
+@media (max-width: 640px) {
+  .dv2-plat-grid {
+    grid-template-columns: 1fr;
+  }
+}
