@@ -1,0 +1,28 @@
+# Personal drafts, account diagnostics & local handoff notes
+SESSION_HANDOFF.md
+docs/
+drafts/
+.stitch/
+片场部署说明.md
+
+# Local databases, credentials, browser profiles & logs
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.log
+.env
+.env.*
+*.cookies
+*.pem
+*.key
+
+# Runtime / OS / Python / Node artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+.DS_Store
+*.swp

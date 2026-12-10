@@ -1,0 +1,15 @@
+片场 YouTube 本机同步
+
+1. 在 Google Cloud 中启用 YouTube Data API v3，配置 OAuth 同意屏幕，创建 OAuth「Web 应用」客户端。
+   回调地址填写 http://localhost:4190/api/sync/youtube/callback 。
+   应用处于测试状态时，在同意屏幕的测试用户中添加要绑定的 Google 账号。
+2. 在运行服务的终端设置 PIANSHANG_YOUTUBE_CLIENT_ID 和 PIANSHANG_YOUTUBE_CLIENT_SECRET。
+   两个值从 Google Cloud 控制台的 OAuth 客户端详情获取。应用密钥只用于采集服务。
+3. 在片场项目目录运行 python3 sync_server.py，然后打开 http://localhost:4190/offline-preview.html 。
+4. 在「平台账号 → 账号数据同步」点击「授权 YouTube 频道」。
+5. 在「运营 → 复盘看板 → 账号数据同步」将同步到的视频关联到片场作品。
+   服务运行时每小时检查每个频道最近 50 条上传，采集发布满 1、7、30 天后 3 小时内的第一份快照。
+   已错过的窗口没有历史数据。看板展示平台提供的播放、点赞和评论，缺项留空。
+   本机快照最多保留 30 天。断开授权会清除同步数据。
+
+服务只在本机监听。草稿和设置按访问地址存储，请使用同一个 localhost 地址。

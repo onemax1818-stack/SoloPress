@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "SoloPress · 独印 同步助手",
+  "version": "1.0.0",
+  "description": "SoloPress · 独印 本地工作台配套侧边栏扩展：安全半自动填稿（抖音/小红书/视频号）、只读同步创作者后台数据与对标博主采集。",
+  "permissions": [
+    "sidePanel",
+    "activeTab",
+    "scripting",
+    "tabs",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://localhost:4190/*",
+    "http://127.0.0.1:4190/*",
+    "https://creator.xiaohongshu.com/*",
+    "https://www.xiaohongshu.com/*",
+    "https://creator.douyin.com/*",
+    "https://www.douyin.com/*",
+    "https://channels.weixin.qq.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "打开 SoloPress · 独印 同步助手侧边栏"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  }
+}
