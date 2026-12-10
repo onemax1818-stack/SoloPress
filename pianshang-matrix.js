@@ -1321,7 +1321,7 @@
   };
 
   // =========================================================================
-  // 4. ACCOUNT & LEARNING VIEW (With Viral Ratio + Comment Pain-Point Miner)
+  // 4. ACCOUNT & LEARNING VIEW (Calm V2 — Minimal Buttons, 3 Clean Tabs)
   // =========================================================================
   views.matrix = function calmMatrixView() {
     const acc = currentAccountObj();
@@ -1331,178 +1331,226 @@
     const historyProps = (mem.proposals || []).filter(p => p.status !== 'pending');
     const verifyMap = Object.fromEntries((stats.skill_verification || []).map(v => [v.name, v]));
 
-    const pillBar = `<div class="mx-pill-bar">
-      ${accounts.map(a => {
-        const bp = browserProfileInfo(a.id);
-        return `<button type="button" class="mx-acc-pill ${a.id === mx.selectedAccount ? 'active' : ''}" data-mx-act="select-account" data-key="${e(a.id)}">
-          ${renderAvatar(a, true)}<span>${e(a.name)}</span>
-          ${bp.loggedIn ? `<span class="mx-dot" style="color:${a.id === mx.selectedAccount ? '#6ee7b7' : '#0f8a62'}"></span>` : ''}
-          ${a.pendingProposals ? `<span class="mx-badge-count">${a.pendingProposals}</span>` : ''}
-        </button>`;
-      }).join('')}
-      <button type="button" class="mx-acc-pill" data-mx-act="add-account">${icon('add')}<span>新增账号</span></button>
+    // Row 1: Calm Account Switcher Bar (matches Dashboard V2)
+    const pillBar = `<div class="dv2-channel-bar">
+      <div class="dv2-channel-pills">
+        ${accounts.map(a => {
+          const pName = platforms[a.platform]?.name || a.platform;
+          const lbl = (!a.name || a.name === pName) ? pName : `${pName} · ${a.name}`;
+          return `<button type="button" class="dv2-pill ${a.id === mx.selectedAccount ? 'active' : ''}" data-mx-act="select-account" data-key="${e(a.id)}">
+            <span>${e(lbl)}</span>
+            ${a.pendingProposals ? `<span class="dv2-pill-num">${a.pendingProposals}</span>` : ''}
+          </button>`;
+        }).join('')}
+      </div>
+      <div class="dv2-channel-right">
+        <button type="button" class="dv2-btn-ghost sm" data-mx-act="add-account">${icon('add')} 新增账号</button>
+      </div>
     </div>`;
 
-    if (!acc) return dateBanner('账号与学习', '先添加一个自媒体账号开始使用。') + pillBar;
+    if (!acc) {
+      return `<div class="dv2-shell">${pillBar}<section class="dv2-card"><div class="mx-empty"><p>还没有账号，点击右上角「新增账号」开始使用。</p></div></section></div>`;
+    }
 
     const accBp = browserProfileInfo(acc.id);
-    const accHeader = `<section class="mx-card" style="margin-bottom:16px">
-      <div class="mx-item-head">
-        <div class="mx-home-acc-id">
-          ${renderAvatar(acc, false)}
-          <div>
-            <strong style="font-size:16px">${e(acc.name)} ${browserStatusBadge(acc.id)} ${acc.followers_count > 0 ? tag('粉丝 ' + fmtNum(acc.followers_count)) : ''}</strong>
-            <small>${e(platforms[acc.platform]?.name || acc.platform)} · ${e(acc.formats || '内容创作')} · ${e(acc.positioning || '未填写账号定位')}</small>
+    const pName = platforms[acc.platform]?.name || acc.platform;
+    const isSyncing = mx.syncingAccountId === acc.id;
+
+    // Row 2: Calm Identity Card — ONLY 2 visible buttons + 1 quiet "更多 ▾" menu
+    const accHeader = `<section class="dv2-card mx2-hero-card">
+      <div class="mx2-hero-main">
+        <div class="dv2-id-left">
+          <div class="dv2-id-avatar">${renderAvatar(acc, false)}</div>
+          <div class="dv2-id-meta">
+            <div class="dv2-id-title-row">
+              <h2>${e(acc.name)}</h2>
+              <span class="dv2-online-pill ${accBp.loggedIn ? 'on' : 'warn'}">
+                <span class="dv2-dot"></span>${accBp.loggedIn ? '已在线' : '未登录'}
+              </span>
+            </div>
+            <div class="dv2-id-sub">${e(pName)} · ${e(acc.formats || '内容创作')}${acc.positioning ? ' · ' + e(acc.positioning.slice(0, 42)) : ''}</div>
           </div>
         </div>
-        <div class="inline">
-          ${accBp.loggedIn
-            ? `<button type="button" class="button primary" data-mx-act="sync-account-data" data-key="${e(acc.id)}" ${mx.syncingAccountId === acc.id ? 'disabled' : ''}>${icon('refresh')} ${mx.syncingAccountId === acc.id ? '正在读取后台数据…' : '同步账号数据'}</button>`
-            : `<button type="button" class="button primary" data-mx-act="launch-browser" data-key="${e(acc.id)}">${icon('external')} 独立窗口登录</button>`}
-          ${acc.platform === 'dy' ? `<button type="button" class="button mx-ai-soft" data-dycli-act="sync-account" data-key="${e(acc.id)}">${icon('refresh')} 官方 CLI 同步</button>
-          <button type="button" class="button" data-dycli-act="open-comments">${icon('file')} 官方评论互动</button>` : ''}
-          ${accBp.loggedIn ? `<button type="button" class="button" data-mx-act="launch-browser" data-key="${e(acc.id)}">${icon('external')} 打开后台</button>` : ''}
-          <button type="button" class="button" data-mx-act="edit-account" data-key="${e(acc.id)}">${icon('edit')} 账号设置</button>
-          <button type="button" class="button" data-mx-act="mine-comments">${icon('search')} 挖评论痛点</button>
-          <button type="button" class="button mx-ai-soft" data-mx-act="run-learn" ${mx.learningBusy ? 'disabled' : ''}>${icon('wand')} ${mx.learningBusy ? 'AI 正在复盘…' : '让 AI 学习更新技巧'}</button>
+        <div class="mx2-hero-actions">
+          <button type="button" class="dv2-btn-dark" data-mx-act="run-learn" ${mx.learningBusy ? 'disabled' : ''}>
+            ${icon('wand')} ${mx.learningBusy ? 'AI 学习中…' : 'AI 学习技巧'}
+          </button>
+          <button type="button" class="dv2-btn-ghost" data-mx-act="edit-account" data-key="${e(acc.id)}">账号设置</button>
+          <details class="mx2-more-menu">
+            <summary class="dv2-btn-ghost" aria-label="更多操作">更多 ▾</summary>
+            <div class="mx2-more-popover">
+              ${accBp.loggedIn
+                ? `<button type="button" data-mx-act="sync-account-data" data-key="${e(acc.id)}" ${isSyncing ? 'disabled' : ''}>${icon('refresh')} ${isSyncing ? '正在同步…' : '同步最新数据'}</button>
+                   <button type="button" data-mx-act="launch-browser" data-key="${e(acc.id)}">${icon('external')} 打开创作者后台</button>`
+                : `<button type="button" data-mx-act="open-login-guide" data-key="${e(acc.id)}">${icon('external')} 登录账号窗口</button>`}
+              <button type="button" data-mx-act="mine-comments">${icon('search')} 挖评论痛点</button>
+              ${acc.platform === 'dy' ? `<div class="mx2-more-sep"></div>
+              <button type="button" data-dycli-act="sync-account" data-key="${e(acc.id)}">${icon('refresh')} 抖音官方 CLI 同步</button>
+              <button type="button" data-dycli-act="open-comments">${icon('file')} 抖音官方评论互动</button>` : ''}
+              <div class="mx2-more-sep"></div>
+              <button type="button" data-mx-act="import-pub">${icon('file')} 粘贴表格批量导入</button>
+              <button type="button" data-mx-act="add-pub">${icon('add')} 手动录入发布样本</button>
+            </div>
+          </details>
         </div>
       </div>
-      <div class="mx-kpi-strip">
-        <div class="mx-kpi-item"><small>已归档发布</small><strong>${stats.count} 篇</strong></div>
-        <div class="mx-kpi-item"><small>播放 / 阅读中位数</small><strong>${fmtNum(stats.median_views)}</strong></div>
-        <div class="mx-kpi-item"><small>深度互动率中位数</small><strong>${stats.median_deep_rate !== null ? stats.median_deep_rate + '%' : '—'}</strong></div>
-        <div class="mx-kpi-item"><small>生效制作技巧</small><strong>${(mem.skills || []).length} 条</strong></div>
+      <div class="mx2-stat-line">
+        <span>粉丝 <b>${fmtNum(acc.followers_count || 0)}</b></span>
+        <span>已归档 <b>${stats.count}</b> 篇</span>
+        <span>播放中位 <b>${fmtNum(stats.median_views)}</b></span>
+        <span>互动率 <b>${stats.median_deep_rate !== null ? stats.median_deep_rate + '%' : '—'}</b></span>
+        <span>生效技巧 <b>${(mem.skills || []).length}</b> 条</span>
       </div>
     </section>`;
 
-    const segTabs = `<div class="mx-seg">
-      <button type="button" class="${mx.subTab === 'skills' ? 'active' : ''}" data-mx-act="subtab" data-key="skills">专属技巧与人设${pendingProps.length ? `（${pendingProps.length} 条新建议）` : ''}</button>
-      <button type="button" class="${mx.subTab === 'publications' ? 'active' : ''}" data-mx-act="subtab" data-key="publications">发布记录与爆款比（${mx.publications.length}）</button>
+    // Row 3: Clean 3-Tab Switcher (制作技巧 / 人设与禁区 / 发布样本)
+    const activeTab = ['skills', 'persona', 'publications'].includes(mx.subTab) ? mx.subTab : 'skills';
+    const segTabs = `<div class="mx2-tab-bar">
+      <button type="button" class="mx2-tab ${activeTab === 'skills' ? 'active' : ''}" data-mx-act="subtab" data-key="skills">
+        制作技巧 <span class="mx2-tab-num">${(mem.skills || []).length}${pendingProps.length ? ` +${pendingProps.length}` : ''}</span>
+      </button>
+      <button type="button" class="mx2-tab ${activeTab === 'persona' ? 'active' : ''}" data-mx-act="subtab" data-key="persona">
+        人设与禁区
+      </button>
+      <button type="button" class="mx2-tab ${activeTab === 'publications' ? 'active' : ''}" data-mx-act="subtab" data-key="publications">
+        发布样本 <span class="mx2-tab-num">${mx.publications.length}</span>
+      </button>
     </div>`;
 
     let tabBody = '';
-    if (mx.subTab === 'skills') {
-      const insightBanner = mx.lastLearnResult ? `<section class="mx-item highlight" style="margin-bottom:14px">
-        <strong>本轮 AI 学习总结</strong>
-        <p style="margin:6px 0 4px">${e(mx.lastLearnResult.analysis_summary || '')}</p>
-        ${mx.lastLearnResult.next_experiment ? `<p class="mx-subtle" style="margin:0">建议下期验证：${e(mx.lastLearnResult.next_experiment)}</p>` : ''}
+    if (activeTab === 'skills') {
+      const insightBanner = mx.lastLearnResult ? `<section class="dv2-card mx2-insight-card">
+        <div class="mx2-insight-tag">本轮 AI 复盘结论</div>
+        <p>${e(mx.lastLearnResult.analysis_summary || '')}</p>
+        ${mx.lastLearnResult.next_experiment ? `<small>建议下期验证：${e(mx.lastLearnResult.next_experiment)}</small>` : ''}
       </section>` : '';
 
-      const pendingSection = pendingProps.length ? `<div style="margin-bottom:16px">
-        <div class="mx-card-head"><h3>待你确认的新技巧（${pendingProps.length}）</h3></div>
-        ${pendingProps.map(prop => `<article class="mx-item highlight">
-          <div class="mx-item-head">
-            <div class="mx-item-title">
-              <strong>${e(prop.title)}</strong>
-              ${tag(prop.action === 'update_skill' ? `升级技巧 v${prop.target_version}→v${prop.target_version + 1}` : prop.action === 'update_persona' ? '更新人设' : '新技巧', 'blue')}
-              ${tag(prop.category, 'peach')}
-            </div>
-            <div class="inline">
-              <button type="button" class="button mx-orange-btn" data-mx-act="approve-prop" data-key="${e(prop.id)}">${icon('check')} 采纳生效</button>
-              <button type="button" class="button" data-mx-act="edit-approve-prop" data-key="${e(prop.id)}">微调</button>
-              <button type="button" class="button" data-mx-act="reject-prop" data-key="${e(prop.id)}">忽略</button>
-            </div>
+      const pendingSection = pendingProps.length ? `<section class="dv2-card mx2-pending-card">
+        <div class="dv2-card-head">
+          <div class="dv2-card-head-left">
+            <h3>待确认的新技巧</h3>
+            <span class="dv2-soft-badge">${pendingProps.length} 条建议</span>
           </div>
-          <p class="mx-subtle" style="margin:6px 0 0">${e(prop.summary)}${prop.evidence_summary ? ' · 依据：' + e(prop.evidence_summary) : ''}</p>
-          <details class="mx-disclosure" open><summary>查看技巧详情</summary><div class="mx-prose">${e(prop.content)}</div></details>
-        </article>`).join('')}
-      </div>` : '';
+        </div>
+        <div class="mx2-list">
+          ${pendingProps.map(prop => `<article class="mx2-row pending">
+            <div class="mx2-row-top">
+              <div class="mx2-row-title">
+                <strong>${e(prop.title)}</strong>
+                <span class="dv2-soft-badge">${e(prop.category || '技巧')}</span>
+              </div>
+              <div class="mx2-row-acts">
+                <button type="button" class="dv2-btn-dark sm" data-mx-act="approve-prop" data-key="${e(prop.id)}">采纳</button>
+                <button type="button" class="mx2-text-btn" data-mx-act="edit-approve-prop" data-key="${e(prop.id)}">微调</button>
+                <button type="button" class="mx2-text-btn muted" data-mx-act="reject-prop" data-key="${e(prop.id)}">忽略</button>
+              </div>
+            </div>
+            <p class="mx2-row-desc">${e(prop.summary)}${prop.evidence_summary ? ' · ' + e(prop.evidence_summary) : ''}</p>
+            <details class="mx2-fold"><summary>查看详情</summary><div class="mx-prose">${e(prop.content)}</div></details>
+          </article>`).join('')}
+        </div>
+      </section>` : '';
 
       const activeSkills = (mem.skills || []).length
-        ? (mem.skills || []).map(sk => {
+        ? `<div class="mx2-list">${(mem.skills || []).map(sk => {
             const vf = verifyMap[sk.name];
-            return `<article class="mx-item">
-              <div class="mx-item-head">
-                <div class="mx-item-title">
+            return `<article class="mx2-row">
+              <div class="mx2-row-top">
+                <div class="mx2-row-title">
                   <strong>${e(sk.name)}</strong>
-                  ${tag('v' + sk.version, 'green')}
-                  ${vf ? tag(`${vf.verdict}（${vf.wins}/${vf.uses} 跑赢）`, vf.verdict.includes('有效') ? 'green' : vf.verdict.includes('偏弱') ? 'peach' : 'blue') : ''}
+                  <span class="mx2-ver">v${sk.version}</span>
+                  ${vf ? `<span class="mx2-verdict ${vf.verdict.includes('有效') ? 'ok' : vf.verdict.includes('偏弱') ? 'warn' : ''}">${e(vf.verdict)} ${vf.wins}/${vf.uses}</span>` : ''}
                 </div>
-                <div class="inline">
-                  <button type="button" class="button" data-mx-act="edit-skill" data-key="${e(sk.skill_id)}">编辑</button>
-                  <button type="button" class="button mx-danger-btn" data-mx-act="delete-skill" data-key="${e(sk.skill_id)}" data-ver="${e(sk.version)}">删除</button>
+                <div class="mx2-row-acts">
+                  <button type="button" class="mx2-text-btn" data-mx-act="edit-skill" data-key="${e(sk.skill_id)}">编辑</button>
+                  <button type="button" class="mx2-text-btn danger" data-mx-act="delete-skill" data-key="${e(sk.skill_id)}" data-ver="${e(sk.version)}">删除</button>
                 </div>
               </div>
-              ${sk.description ? `<p class="mx-subtle" style="margin:6px 0 0">${e(sk.description)}</p>` : ''}
-              <details class="mx-disclosure"><summary>展开技巧全文</summary><div class="mx-prose">${e(sk.content || '')}</div></details>
+              ${sk.description ? `<p class="mx2-row-desc">${e(sk.description)}</p>` : ''}
+              <details class="mx2-fold"><summary>展开规则全文</summary><div class="mx-prose">${e(sk.content || '')}</div></details>
             </article>`;
-          }).join('')
+          }).join('')}</div>`
         : `<div class="mx-empty">
-            <p>这个账号还没有沉淀专属制作技巧。同步历史作品后点上方「让 AI 学习更新技巧」，或点击右上角「新建技巧」手动记一条经验。</p>
+            <p>还没有沉淀专属技巧。点右上角「AI 学习技巧」自动提炼，或手动新建一条经验。</p>
           </div>`;
 
+      tabBody = insightBanner + pendingSection +
+        `<section class="dv2-card">
+          <div class="dv2-card-head">
+            <div class="dv2-card-head-left">
+              <h3>已生效技巧</h3>
+              <span class="dv2-soft-badge">创作时自动遵守</span>
+            </div>
+            <button type="button" class="dv2-btn-ghost sm" data-mx-act="new-skill">${icon('add')} 新建技巧</button>
+          </div>
+          ${activeSkills}
+        </section>`;
+    } else if (activeTab === 'persona') {
       const rawPersona = String(mem.persona || acc.persona_rules || '')
         .replace(/小红书\s*1\s*号/g, acc.name)
         .replace(/状态：\s*active/gi, '状态：运营中');
-      const personaCard = `<section class="mx-card" style="margin-top:16px">
-        <div class="mx-card-head">
-          <h3>账号人设、口吻与禁区（写稿时自动遵守）</h3>
-          <button type="button" class="button" data-mx-act="edit-persona">${icon('edit')} 编辑人设</button>
+      tabBody = `<section class="dv2-card">
+        <div class="dv2-card-head">
+          <div class="dv2-card-head-left">
+            <h3>账号人设、口吻与禁区</h3>
+            <span class="dv2-soft-badge">写稿自动带入</span>
+          </div>
+          <button type="button" class="dv2-btn-ghost sm" data-mx-act="edit-persona">${icon('edit')} 编辑人设</button>
         </div>
         ${renderStructuredMarkdown(rawPersona)}
-        <details class="mx-disclosure" style="margin-top:12px">
-          <summary>查看底层记忆库细节（腾讯记忆 · ${(mem.atomics || []).length} 条原子经验 · ${historyProps.length} 条演进记录）</summary>
+        <details class="mx2-fold" style="margin-top:14px">
+          <summary>底层长期记忆（${(mem.atomics || []).length} 条原子经验 · ${historyProps.length} 条历史记录）</summary>
           <div style="margin-top:10px">
-            ${(mem.atomics || []).length ? (mem.atomics || []).map(a => `<p class="mx-subtle" style="margin:4px 0">• ${e(a.content || '')}</p>`).join('') : '<p class="mx-subtle">自动提炼的长期经验会随着你持续录入发布样本逐步积累在这里。</p>'}
+            ${(mem.atomics || []).length ? (mem.atomics || []).map(a => `<p class="mx-subtle" style="margin:4px 0">• ${e(a.content || '')}</p>`).join('') : '<p class="mx-subtle">随着持续录入发布样本，AI 会自动沉淀长期经验。</p>'}
             ${historyProps.length ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #f1f5f9">${historyProps.slice(0, 8).map(h => `<p class="mx-subtle" style="margin:3px 0">${tag(h.status === 'approved' ? '已采纳' : '已忽略', h.status === 'approved' ? 'green' : '')} ${e(h.title)}</p>`).join('')}</div>` : ''}
           </div>
         </details>
       </section>`;
-
-      tabBody = insightBanner + pendingSection +
-        `<section class="mx-card">
-          <div class="mx-card-head">
-            <h3>已生效的专属制作技巧（创作中心自动调用）</h3>
-            <button type="button" class="button" data-mx-act="new-skill">${icon('add')} 新建技巧</button>
-          </div>
-          ${activeSkills}
-        </section>` + personaCard;
     } else {
-      const pubActions = `<div class="mx-card-head">
-        <h3>已归档作品（${mx.publications.length}）</h3>
-        <div class="inline">
-          <button type="button" class="button" data-mx-act="mine-comments">${icon('search')} 滤水评挖痛点</button>
-          <button type="button" class="button" data-mx-act="import-pub">${icon('file')} 粘贴表格批量导入</button>
-          <button type="button" class="button primary" data-mx-act="add-pub">${icon('add')} 录入一条发布</button>
-        </div>
-      </div>`;
       const pubList = mx.publications.length
-        ? mx.publications.map(p => `<article class="mx-item">
-            <div class="mx-item-head">
-              <div class="mx-item-title">
+        ? `<div class="mx2-list">${mx.publications.map(p => `<article class="mx2-row">
+            <div class="mx2-row-top">
+              <div class="mx2-row-title">
                 <strong>${e(p.title)}</strong>
                 ${tierBadge(p.tier, p.relative_score)}
                 ${p.viral_ratio !== null ? `<span class="mx-viral-pill" title="计算口径：${e(p.viral_basis || '')}">爆款比 ${p.viral_ratio}%</span>` : ''}
-                ${p.published_at ? `<span class="mx-subtle">${e(p.published_at)}</span>` : ''}
               </div>
-              <div class="inline">
-                <button type="button" class="button" data-mx-act="edit-pub" data-key="${e(p.id)}">编辑</button>
-                <button type="button" class="button mx-danger-btn" data-mx-act="delete-pub" data-key="${e(p.id)}">删除</button>
+              <div class="mx2-row-acts">
+                ${p.published_at ? `<span class="mx2-date">${e(String(p.published_at).slice(0, 10))}</span>` : ''}
+                <button type="button" class="mx2-text-btn" data-mx-act="edit-pub" data-key="${e(p.id)}">编辑</button>
+                <button type="button" class="mx2-text-btn danger" data-mx-act="delete-pub" data-key="${e(p.id)}">删除</button>
               </div>
             </div>
-            <div class="mx-metrics-pills">
-              <span class="mx-metric-pill">播放/阅读 <b>${fmtNum(p.views)}</b></span>
-              <span class="mx-metric-pill">点赞 <b>${fmtNum(p.likes)}</b></span>
-              <span class="mx-metric-pill">评论 <b>${fmtNum(p.comments)}</b></span>
-              <span class="mx-metric-pill">收藏 <b>${fmtNum(p.saves)}</b></span>
-              <span class="mx-metric-pill">涨粉 <b>${fmtNum(p.followers)}</b></span>
-              ${p.deep_rate !== null ? `<span class="mx-metric-pill">互动率 <b>${p.deep_rate}%</b></span>` : ''}
+            <div class="mx2-pub-metrics">
+              <span>观看 <b>${fmtNum(p.views)}</b></span>
+              <span>赞 <b>${fmtNum(p.likes)}</b></span>
+              <span>评 <b>${fmtNum(p.comments)}</b></span>
+              <span>藏 <b>${fmtNum(p.saves)}</b></span>
+              <span>涨粉 <b>${fmtNum(p.followers)}</b></span>
+              ${p.deep_rate !== null ? `<span>互动率 <b>${p.deep_rate}%</b></span>` : ''}
             </div>
-            ${p.hook ? `<p class="mx-subtle" style="margin:8px 0 0"><strong>开头钩子：</strong>${e(p.hook)}</p>` : ''}
-            ${p.top_comments ? `<p class="mx-subtle" style="margin:4px 0 0"><strong>评论反馈：</strong>${e(p.top_comments.slice(0, 180))}</p>` : ''}
-          </article>`).join('')
+            ${p.hook ? `<p class="mx2-row-desc"><strong>开头：</strong>${e(p.hook)}</p>` : ''}
+          </article>`).join('')}</div>`
         : `<div class="mx-empty">
-            <p>还没有录入这个账号的发布作品。直接把抖音、小红书或视频号后台导出的数据粘贴进来，系统会自动算出「爆款比」并让 AI 学习技巧。</p>
-            <div class="inline" style="justify-content:center">
-              <button type="button" class="button primary" data-mx-act="import-pub">${icon('file')} 粘贴平台表格导入</button>
-              <button type="button" class="button" data-mx-act="add-pub">${icon('add')} 手动录入一篇</button>
-            </div>
+            <p>还没有发布样本。同步数据或点击右上角录入作品，系统会自动计算爆款比。</p>
           </div>`;
-      tabBody = `<section class="mx-card">${pubActions}${pubList}</section>`;
+
+      tabBody = `<section class="dv2-card">
+        <div class="dv2-card-head">
+          <div class="dv2-card-head-left">
+            <h3>发布样本</h3>
+            <span class="dv2-soft-badge">${mx.publications.length} 篇</span>
+          </div>
+          <div class="inline">
+            <button type="button" class="dv2-btn-ghost sm" data-mx-act="import-pub">导入表格</button>
+            <button type="button" class="dv2-btn-dark sm" data-mx-act="add-pub">${icon('add')} 录入作品</button>
+          </div>
+        </div>
+        ${pubList}
+      </section>`;
     }
 
-    return dateBanner('账号与学习', '每个账号独立沉淀人设、爆款比数据与专属制作技巧，互不串味。') +
-      pillBar + accHeader + segTabs + tabBody;
+    return `<div class="dv2-shell">${pillBar}${accHeader}${segTabs}${tabBody}</div>`;
   };
 
   // =========================================================================
@@ -3707,6 +3755,12 @@ Chrome 扩展：./chrome-extension
     if (!sel) return;
     state.selected = Number(sel.value) || sel.value;
     drawShell();
+  });
+
+  document.addEventListener('click', (ev) => {
+    document.querySelectorAll('details.mx2-more-menu[open]').forEach(d => {
+      if (!d.contains(ev.target) || ev.target.closest('.mx2-more-popover button')) d.removeAttribute('open');
+    });
   });
 
   dlg.addEventListener('close', stopLoginGuideTimer);
