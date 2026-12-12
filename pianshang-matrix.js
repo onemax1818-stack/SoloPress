@@ -1859,8 +1859,13 @@
 
     const modeSwitch = `<div class="mx-seg" style="margin-bottom:14px">
       <button type="button" class="${mx.bmMainMode === 'radar' ? 'active' : ''}" data-mx-act="bm-main-mode" data-key="radar">低粉爆款赞粉比雷达</button>
+      <button type="button" class="${mx.bmMainMode === 'monid' ? 'active' : ''}" data-mx-act="bm-main-mode" data-key="monid">跨平台爆款选题（免费扒）</button>
       <button type="button" class="${mx.bmMainMode === 'creators' ? 'active' : ''}" data-mx-act="bm-main-mode" data-key="creators">博主档案库（${mx.benchmarks.length}）</button>
     </div>`;
+
+    if (mx.bmMainMode === 'monid' && window.__mxMonid?.renderView) {
+      return modeSwitch + window.__mxMonid.renderView();
+    }
 
     const mainBody = mx.bmMainMode === 'radar' && window.__mxNext?.renderRadarView
       ? window.__mxNext.renderRadarView()
@@ -2028,6 +2033,7 @@
         </div>
 
         <div class="setv2-list">
+          ${window.__mxMonid?.renderSettingsRow ? window.__mxMonid.renderSettingsRow() : ''}
           <div class="setv2-row-wrap">
             <div class="setv2-row">
               <div class="setv2-row-info">
@@ -3334,6 +3340,8 @@ Chrome 扩展：./chrome-extension
           mx.bmMainMode = key || 'radar';
           if (mx.bmMainMode === 'radar' && window.__mxNext?.reloadRadar) {
             window.__mxNext.reloadRadar();
+          } else if (mx.bmMainMode === 'monid' && window.__mxMonid?.refreshStatus) {
+            window.__mxMonid.refreshStatus(false);
           }
           drawShell();
         } else if (act === 'bm-subtab') {

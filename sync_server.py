@@ -291,7 +291,7 @@ class SyncStore:
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, store, codex=None, xhs_identity=None,
-                 studio=None, memory=None, learner=None, profiles=None, crawler=None, dycli=None, **kwargs):
+                 studio=None, memory=None, learner=None, profiles=None, crawler=None, dycli=None, monid=None, **kwargs):
         self.store = store
         self.codex = codex
         self.xhs_identity = xhs_identity
@@ -301,6 +301,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.profiles = profiles
         self.crawler = crawler
         self.dycli = dycli
+        self.monid = monid
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
     def log_message(self, fmt, *args):
@@ -407,7 +408,7 @@ class Handler(SimpleHTTPRequestHandler):
         elif path not in {
             "/offline-preview.html", "/favicon.ico",
             "/pianshang-matrix.js", "/pianshang-cards.js", "/pianshang-studio-next.js",
-            "/pianshang-douyin-cli.js", "/pianshang-studio-v2.js",
+            "/pianshang-douyin-cli.js", "/pianshang-studio-v2.js", "/pianshang-topic-radar.js",
             "/pianshang-matrix.css",
         }:
             return self.send_error(404)
@@ -417,7 +418,7 @@ class Handler(SimpleHTTPRequestHandler):
         if not self.safe_host() or urlsplit(self.path).path not in {
             "/", "/offline-preview.html",
             "/pianshang-matrix.js", "/pianshang-cards.js", "/pianshang-studio-next.js",
-            "/pianshang-douyin-cli.js", "/pianshang-studio-v2.js",
+            "/pianshang-douyin-cli.js", "/pianshang-studio-v2.js", "/pianshang-topic-radar.js",
             "/pianshang-matrix.css",
         }:
             return self.send_error(404)
@@ -694,6 +695,10 @@ class Handler(SimpleHTTPRequestHandler):
                 jid = query.get("id", [""])[0]
                 job = self.crawler.get_job(jid)
                 return self.json_response({"job": job}) if job else self.json_response({"error": "未找到该采集任务。"}, 404)
+            if op == "monid/status":
+                if self.monid is None:
+                    return self.json_response({"configured": False, "maskedKey": "", "activeJob": None})
+                return self.json_response(self.monid.status())
             return self.send_error(404)
         except MemoryCoreError as err:
             return self.json_response({"error": str(err)}, err.status)
@@ -1105,6 +1110,24 @@ class Handler(SimpleHTTPRequestHandler):
                         ))
                 except DouyinCLIError as err:
                     return self.json_response({"error": str(err), "details": err.details}, err.status)
+            if op.startswith("monid/"):
+                from monid_topic_engine import MonidError
+                if self.monid is None:
+                    return self.json_response({"error": "Monid 跨平台选题引擎未初始化。"}, 404)
+                try:
+                    if op == "monid/config":
+                        return self.json_response(self.monid.save_config(str(data.get("api_key") or "")))
+                    if op == "monid/balance":
+                        return self.json_response(self.monid.check_balance(str(data.get("api_key") or "")))
+                    if op == "monid/collect":
+                        return self.json_response(self.monid.start_collect(data))
+                    if op == "monid/distill":
+                        return self.json_response(self.monid.distill_topics(
+                            account_id=str(data.get("account_id") or ""),
+                            user_note=str(data.get("user_note") or ""),
+                        ))
+                except MonidError as err:
+                    return self.json_response({"error": str(err)}, err.status)
             return self.send_error(404)
         except (ValueError, TypeError, KeyError) as err:
             return self.json_response({"error": str(err)}, 400)
@@ -1227,12 +1250,14 @@ def main():
     learner = LearningEngine(studio, memory, codex=codex, gemini_cli=gemini_cli)
     profiles = BrowserProfileManager(database.resolve().parent / "chrome-profiles", ROOT / "chrome-extension")
     crawler = MediaCrawlerManager(studio, database.resolve().parent, profiles=profiles, project_root=ROOT)
+    from monid_topic_engine import MonidTopicEngine
     dycli = DouyinCLIBridge(database.resolve().parent / "douyin-cli-auth")
+    monid = MonidTopicEngine(studio, learner=learner)
     Thread(target=learner.bootstrap_accounts, daemon=True).start()
     service = ThreadingHTTPServer(("127.0.0.1", args.port),
                                   partial(Handler, store=store, codex=codex, xhs_identity=identity,
                                           studio=studio, memory=memory, learner=learner, profiles=profiles,
-                                          crawler=crawler, dycli=dycli))
+                                          crawler=crawler, dycli=dycli, monid=monid))
     Thread(target=store.sync_loop, daemon=True).start()
     print(f"SoloPress · 独印 {store.origin}/offline-preview.html", flush=True)
     signal.signal(signal.SIGTERM, signal.default_int_handler)

@@ -33,9 +33,9 @@
 - **P75 基线与红灯诊断**：自动计算当前账号 P75 基线与时段中位数，标出 CTR / 完播 / 跳出异常红灯，并支持「单变量实验」追踪。
 - **多通道数据同步**：支持隔离 Chrome 持久会话静默同步、官方 `douyin-open-cli` 接入、B 站 / YouTube OAuth 同步，以及 CSV / TSV 表格批量导入。
 
-### 2. 低粉爆款雷达 & 对标追踪（Viral Ratio Radar）
-- 自动发现「低粉高赞」的跨圈爆款样本，按爆款倍率（互动 / 粉丝数）排序。
-- 支持接入本机 MediaCrawler 或通过配套 Chrome 侧边栏扩展一键收录对标博主与评论痛点。
+### 2. 低粉爆款雷达 & 跨平台爆款选题（Viral Ratio Radar & Monid Cover Wall）
+- **跨平台免费扒爆款 & 一键出 10 个选题（Monid / `freeapi.so`）**：零本地爬虫部署，YouTube / TikTok / Reddit 每日 200 次免费抓取高播视频、开头字幕与高赞热评，可选低价按次抓取 X / 小红书 / 抖音；直观呈现「封面墙 + 热评痛点 + 调用账单」，一键蒸馏 10 个带数据出处的选题并直接送进创作台开写（灵感参考开源项目 [viral-topic-distill](https://github.com/lonely-dance-lab/viral-topic-distill)）。
+- **低粉爆款赞粉比雷达**：自动发现「低粉高赞」的跨圈爆款样本，按爆款倍率排序；也支持接入本机 MediaCrawler 或配套 Chrome 扩展一键收录对标博主。
 
 ### 3. 三步极简创作台 & AI 改写质检（Creator Studio & Rewrite Canvas）
 - **创作台 V2**：选题定稿 → 封面与本地素材预览 → 平台分发，减少界面干扰。
@@ -91,12 +91,14 @@ SoloPress/
 ├── pianshang-matrix.js       # 数据展板 V2、账号矩阵、对标雷达与设置中心
 ├── pianshang-studio-v2.js    # 三步极简创作台
 ├── pianshang-studio-next.js  # 低粉爆款雷达 & AI 改写质检画布
+├── pianshang-topic-radar.js  # Monid 跨平台封面墙 & 一键出 10 个选题
 ├── pianshang-cards.js        # 小红书 3:4 套图工坊（Canvas 批量导出）
 ├── pianshang-douyin-cli.js   # 抖音官方 CLI 前端交互面板
 ├── pianshang-matrix.css      # 统一设计系统样式表
 ├── sync_server.py            # 本机 HTTP 服务与 API 路由（默认 :4190）
 ├── studio_store.py           # SQLite 数据层、P75 基线与复盘统计引擎
 ├── learning_engine.py        # 多模型路由、爆款拆解与 AI 改写引擎
+├── monid_topic_engine.py     # Monid 跨平台免费抓取与选题蒸馏引擎
 ├── browser_profiles.py       # 多账号独立 Chrome Profile 管理
 ├── account_sync.mjs          # 创作者后台只读同步脚本
 ├── douyin_cli_bridge.py      # 抖音开放平台 CLI 桥接层
